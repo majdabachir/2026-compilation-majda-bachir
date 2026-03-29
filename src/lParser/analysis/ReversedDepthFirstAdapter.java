@@ -981,17 +981,9 @@ public class ReversedDepthFirstAdapter extends AnalysisAdapter
         {
             node.getPointVirg().apply(this);
         }
-        if(node.getParFerm() != null)
-        {
-            node.getParFerm().apply(this);
-        }
         if(node.getExp() != null)
         {
             node.getExp().apply(this);
-        }
-        if(node.getParOuvr() != null)
-        {
-            node.getParOuvr().apply(this);
         }
         if(node.getKwRetour() != null)
         {
@@ -1588,9 +1580,9 @@ public class ReversedDepthFirstAdapter extends AnalysisAdapter
     public void caseANonExp5(ANonExp5 node)
     {
         inANonExp5(node);
-        if(node.getExp6() != null)
+        if(node.getExp5() != null)
         {
-            node.getExp6().apply(this);
+            node.getExp5().apply(this);
         }
         if(node.getNon() != null)
         {

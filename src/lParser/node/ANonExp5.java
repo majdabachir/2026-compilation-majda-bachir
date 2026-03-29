@@ -8,7 +8,7 @@ import lParser.analysis.*;
 public final class ANonExp5 extends PExp5
 {
     private TNon _non_;
-    private PExp6 _exp6_;
+    private PExp5 _exp5_;
 
     public ANonExp5()
     {
@@ -17,12 +17,12 @@ public final class ANonExp5 extends PExp5
 
     public ANonExp5(
         @SuppressWarnings("hiding") TNon _non_,
-        @SuppressWarnings("hiding") PExp6 _exp6_)
+        @SuppressWarnings("hiding") PExp5 _exp5_)
     {
         // Constructor
         setNon(_non_);
 
-        setExp6(_exp6_);
+        setExp5(_exp5_);
 
     }
 
@@ -31,7 +31,7 @@ public final class ANonExp5 extends PExp5
     {
         return new ANonExp5(
             cloneNode(this._non_),
-            cloneNode(this._exp6_));
+            cloneNode(this._exp5_));
     }
 
     @Override
@@ -65,16 +65,16 @@ public final class ANonExp5 extends PExp5
         this._non_ = node;
     }
 
-    public PExp6 getExp6()
+    public PExp5 getExp5()
     {
-        return this._exp6_;
+        return this._exp5_;
     }
 
-    public void setExp6(PExp6 node)
+    public void setExp5(PExp5 node)
     {
-        if(this._exp6_ != null)
+        if(this._exp5_ != null)
         {
-            this._exp6_.parent(null);
+            this._exp5_.parent(null);
         }
 
         if(node != null)
@@ -87,7 +87,7 @@ public final class ANonExp5 extends PExp5
             node.parent(this);
         }
 
-        this._exp6_ = node;
+        this._exp5_ = node;
     }
 
     @Override
@@ -95,7 +95,7 @@ public final class ANonExp5 extends PExp5
     {
         return ""
             + toString(this._non_)
-            + toString(this._exp6_);
+            + toString(this._exp5_);
     }
 
     @Override
@@ -108,9 +108,9 @@ public final class ANonExp5 extends PExp5
             return;
         }
 
-        if(this._exp6_ == child)
+        if(this._exp5_ == child)
         {
-            this._exp6_ = null;
+            this._exp5_ = null;
             return;
         }
 
@@ -127,9 +127,9 @@ public final class ANonExp5 extends PExp5
             return;
         }
 
-        if(this._exp6_ == oldChild)
+        if(this._exp5_ == oldChild)
         {
-            setExp6((PExp6) newChild);
+            setExp5((PExp5) newChild);
             return;
         }
 

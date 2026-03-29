@@ -1570,8 +1570,6 @@ public class Parser
     {
         @SuppressWarnings("hiding") ArrayList<Object> nodeList = new ArrayList<Object>();
 
-        @SuppressWarnings("unused") ArrayList<Object> nodeArrayList5 = pop();
-        @SuppressWarnings("unused") ArrayList<Object> nodeArrayList4 = pop();
         @SuppressWarnings("unused") ArrayList<Object> nodeArrayList3 = pop();
         @SuppressWarnings("unused") ArrayList<Object> nodeArrayList2 = pop();
         @SuppressWarnings("unused") ArrayList<Object> nodeArrayList1 = pop();
@@ -1579,17 +1577,13 @@ public class Parser
         {
             // Block
         TKwRetour tkwretourNode2;
-        TParOuvr tparouvrNode3;
-        PExp pexpNode4;
-        TParFerm tparfermNode5;
-        TPointVirg tpointvirgNode6;
+        PExp pexpNode3;
+        TPointVirg tpointvirgNode4;
         tkwretourNode2 = (TKwRetour)nodeArrayList1.get(0);
-        tparouvrNode3 = (TParOuvr)nodeArrayList2.get(0);
-        pexpNode4 = (PExp)nodeArrayList3.get(0);
-        tparfermNode5 = (TParFerm)nodeArrayList4.get(0);
-        tpointvirgNode6 = (TPointVirg)nodeArrayList5.get(0);
+        pexpNode3 = (PExp)nodeArrayList2.get(0);
+        tpointvirgNode4 = (TPointVirg)nodeArrayList3.get(0);
 
-        pinstrretourNode1 = new AInstrretourInstrretour(tkwretourNode2, tparouvrNode3, pexpNode4, tparfermNode5, tpointvirgNode6);
+        pinstrretourNode1 = new AInstrretourInstrretour(tkwretourNode2, pexpNode3, tpointvirgNode4);
         }
 	nodeList.add(pinstrretourNode1);
         return nodeList;
@@ -2132,11 +2126,11 @@ public class Parser
         {
             // Block
         TNon tnonNode2;
-        PExp6 pexp6Node3;
+        PExp5 pexp5Node3;
         tnonNode2 = (TNon)nodeArrayList1.get(0);
-        pexp6Node3 = (PExp6)nodeArrayList2.get(0);
+        pexp5Node3 = (PExp5)nodeArrayList2.get(0);
 
-        pexp5Node1 = new ANonExp5(tnonNode2, pexp6Node3);
+        pexp5Node1 = new ANonExp5(tnonNode2, pexp5Node3);
         }
 	nodeList.add(pexp5Node1);
         return nodeList;
@@ -2368,7 +2362,7 @@ public class Parser
 			{{-1, REDUCE, 22}, },
 			{{-1, ERROR, 48}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, ERROR, 49}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
-			{{-1, ERROR, 50}, {22, SHIFT, 87}, },
+			{{-1, ERROR, 50}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, ERROR, 51}, {22, SHIFT, 88}, },
 			{{-1, REDUCE, 40}, {22, SHIFT, 89}, {26, SHIFT, 90}, },
 			{{-1, ERROR, 53}, {25, SHIFT, 91}, },
@@ -2392,7 +2386,7 @@ public class Parser
 			{{-1, REDUCE, 62}, },
 			{{-1, REDUCE, 63}, },
 			{{-1, ERROR, 73}, {22, SHIFT, 98}, },
-			{{-1, ERROR, 74}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
+			{{-1, ERROR, 74}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, ERROR, 75}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, REDUCE, 61}, },
 			{{-1, REDUCE, 65}, },
@@ -2405,7 +2399,7 @@ public class Parser
 			{{-1, REDUCE, 58}, },
 			{{-1, REDUCE, 60}, },
 			{{-1, ERROR, 86}, {8, SHIFT, 110}, {20, SHIFT, 102}, },
-			{{-1, ERROR, 87}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
+			{{-1, ERROR, 87}, {20, SHIFT, 102}, {29, SHIFT, 111}, },
 			{{-1, ERROR, 88}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, REDUCE, 43}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, ERROR, 90}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
@@ -2429,15 +2423,15 @@ public class Parser
 			{{-1, ERROR, 108}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, ERROR, 109}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, ERROR, 110}, {24, SHIFT, 36}, },
-			{{-1, ERROR, 111}, {20, SHIFT, 102}, {23, SHIFT, 129}, },
-			{{-1, ERROR, 112}, {20, SHIFT, 102}, {23, SHIFT, 130}, },
-			{{-1, ERROR, 113}, {23, SHIFT, 131}, },
-			{{-1, REDUCE, 45}, {20, SHIFT, 102}, {28, SHIFT, 132}, },
-			{{-1, ERROR, 115}, {20, SHIFT, 102}, {27, SHIFT, 134}, },
-			{{-1, ERROR, 116}, {20, SHIFT, 102}, {29, SHIFT, 135}, },
+			{{-1, REDUCE, 36}, },
+			{{-1, ERROR, 112}, {20, SHIFT, 102}, {23, SHIFT, 129}, },
+			{{-1, ERROR, 113}, {23, SHIFT, 130}, },
+			{{-1, REDUCE, 45}, {20, SHIFT, 102}, {28, SHIFT, 131}, },
+			{{-1, ERROR, 115}, {20, SHIFT, 102}, {27, SHIFT, 133}, },
+			{{-1, ERROR, 116}, {20, SHIFT, 102}, {29, SHIFT, 134}, },
 			{{-1, REDUCE, 66}, },
 			{{-1, REDUCE, 67}, },
-			{{-1, REDUCE, 33}, {6, SHIFT, 136}, },
+			{{-1, REDUCE, 33}, {6, SHIFT, 135}, },
 			{{-1, REDUCE, 46}, {19, SHIFT, 103}, },
 			{{-1, REDUCE, 48}, {17, SHIFT, 104}, {18, SHIFT, 105}, },
 			{{-1, REDUCE, 50}, {13, SHIFT, 106}, {14, SHIFT, 107}, },
@@ -2447,17 +2441,15 @@ public class Parser
 			{{-1, REDUCE, 56}, },
 			{{-1, REDUCE, 57}, },
 			{{-1, REDUCE, 35}, },
-			{{-1, ERROR, 129}, {29, SHIFT, 137}, },
-			{{-1, ERROR, 130}, {29, SHIFT, 138}, },
+			{{-1, ERROR, 129}, {29, SHIFT, 136}, },
 			{{-1, REDUCE, 39}, },
-			{{-1, ERROR, 132}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
+			{{-1, ERROR, 131}, {2, SHIFT, 71}, {3, SHIFT, 72}, {10, SHIFT, 73}, {21, SHIFT, 74}, {22, SHIFT, 75}, {30, SHIFT, 76}, {31, SHIFT, 52}, },
 			{{-1, REDUCE, 42}, },
 			{{-1, REDUCE, 41}, },
 			{{-1, REDUCE, 32}, },
-			{{-1, ERROR, 136}, {24, SHIFT, 36}, },
-			{{-1, REDUCE, 36}, },
+			{{-1, ERROR, 135}, {24, SHIFT, 36}, },
 			{{-1, REDUCE, 37}, },
-			{{-1, REDUCE, 45}, {20, SHIFT, 102}, {28, SHIFT, 132}, },
+			{{-1, REDUCE, 45}, {20, SHIFT, 102}, {28, SHIFT, 131}, },
 			{{-1, REDUCE, 34}, },
 			{{-1, REDUCE, 44}, },
         };*/
@@ -2471,7 +2463,7 @@ public class Parser
 			{{-1, 38}, {0, 8}, {13, 27}, {19, 27}, {21, 27}, },
 			{{-1, 30}, {43, 66}, },
 			{{-1, 9}, {18, 31}, {43, 31}, },
-			{{-1, 39}, {37, 63}, {42, 65}, {44, 68}, {46, 70}, {64, 95}, {67, 96}, {69, 97}, {101, 119}, {110, 128}, {136, 140}, },
+			{{-1, 39}, {37, 63}, {42, 65}, {44, 68}, {46, 70}, {64, 95}, {67, 96}, {69, 97}, {101, 119}, {110, 128}, {135, 138}, },
 			{{-1, 53}, {54, 92}, },
 			{{-1, 54}, },
 			{{-1, 55}, },
@@ -2483,14 +2475,14 @@ public class Parser
 			{{-1, 77}, {36, 61}, {54, 61}, },
 			{{-1, 78}, {36, 62}, {54, 62}, },
 			{{-1, 113}, },
-			{{-1, 133}, {139, 141}, },
-			{{-1, 79}, {49, 86}, {75, 100}, {87, 111}, {88, 112}, {89, 114}, {90, 115}, {94, 116}, {132, 139}, },
+			{{-1, 132}, {137, 139}, },
+			{{-1, 79}, {49, 86}, {50, 87}, {75, 100}, {88, 112}, {89, 114}, {90, 115}, {94, 116}, {131, 137}, },
 			{{-1, 80}, {102, 120}, },
 			{{-1, 81}, {103, 121}, },
 			{{-1, 82}, {104, 122}, {105, 123}, },
 			{{-1, 83}, {106, 124}, {107, 125}, },
-			{{-1, 84}, {108, 126}, {109, 127}, },
-			{{-1, 85}, {74, 99}, },
+			{{-1, 84}, {74, 99}, {108, 126}, {109, 127}, },
+			{{-1, 85}, },
         };*/
     private static String[] errorMessages;
 /*      {
@@ -2517,23 +2509,22 @@ public class Parser
 			"expecting: ';'",
 			"expecting: '='",
 			"expecting: 'alors', 'faire', '+', '-', '*', '/', '=', '<', '&', '|', ')', ']', ',', ';'",
-			"expecting: 'vrai', 'faux', 'lire', '(', nombre, ident",
 			"expecting: 'alors', '|'",
 			"expecting: 'alors', 'faire', '&', '|', ')', ']', ',', ';'",
 			"expecting: 'alors', 'faire', '=', '<', '&', '|', ')', ']', ',', ';'",
 			"expecting: 'alors', 'faire', '+', '-', '=', '<', '&', '|', ')', ']', ',', ';'",
 			"expecting: 'faire', '|'",
+			"expecting: '|', ';'",
 			"expecting: 'vrai', 'faux', 'lire', '!', '(', ')', nombre, ident",
 			"expecting: 'entier', 'bool', 'si', 'sinon', 'tantque', 'retour', 'ecrire', 'main', '}', ident, EOF",
 			"expecting: '|', ')'",
 			"expecting: '|', ')', ','",
 			"expecting: '|', ']'",
-			"expecting: '|', ';'",
 			"expecting: 'si', 'sinon', 'tantque', 'retour', 'ecrire', '}', ident",
         };*/
     private static int[] errors;
 /*      {
-			0, 1, 1, 2, 2, 3, 3, 4, 0, 5, 6, 6, 7, 8, 1, 1, 3, 3, 9, 8, 10, 8, 10, 11, 1, 1, 7, 7, 2, 2, 12, 5, 7, 13, 7, 13, 14, 15, 15, 4, 16, 16, 11, 9, 11, 5, 11, 5, 17, 17, 2, 2, 18, 19, 14, 14, 14, 14, 14, 14, 14, 20, 21, 4, 15, 4, 12, 15, 4, 15, 4, 22, 22, 2, 23, 17, 22, 22, 22, 24, 25, 26, 27, 22, 22, 22, 28, 17, 17, 29, 17, 30, 19, 14, 17, 4, 4, 4, 7, 22, 31, 15, 17, 17, 17, 17, 17, 17, 17, 17, 15, 31, 31, 7, 32, 33, 34, 22, 22, 35, 25, 26, 27, 27, 22, 22, 22, 22, 14, 20, 20, 22, 17, 7, 22, 14, 15, 14, 14, 32, 14, 7, 
+			0, 1, 1, 2, 2, 3, 3, 4, 0, 5, 6, 6, 7, 8, 1, 1, 3, 3, 9, 8, 10, 8, 10, 11, 1, 1, 7, 7, 2, 2, 12, 5, 7, 13, 7, 13, 14, 15, 15, 4, 16, 16, 11, 9, 11, 5, 11, 5, 17, 17, 17, 2, 18, 19, 14, 14, 14, 14, 14, 14, 14, 20, 21, 4, 15, 4, 12, 15, 4, 15, 4, 22, 22, 2, 17, 17, 22, 22, 22, 23, 24, 25, 26, 22, 22, 22, 27, 28, 17, 29, 17, 30, 19, 14, 17, 4, 4, 4, 7, 22, 31, 15, 17, 17, 17, 17, 17, 17, 17, 17, 15, 14, 31, 7, 32, 33, 28, 22, 22, 34, 24, 25, 26, 26, 22, 22, 22, 22, 14, 20, 22, 17, 7, 22, 14, 15, 14, 32, 14, 7, 
         };*/
 
     static 

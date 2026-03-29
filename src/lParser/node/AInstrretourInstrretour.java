@@ -8,9 +8,7 @@ import lParser.analysis.*;
 public final class AInstrretourInstrretour extends PInstrretour
 {
     private TKwRetour _kwRetour_;
-    private TParOuvr _parOuvr_;
     private PExp _exp_;
-    private TParFerm _parFerm_;
     private TPointVirg _pointVirg_;
 
     public AInstrretourInstrretour()
@@ -20,19 +18,13 @@ public final class AInstrretourInstrretour extends PInstrretour
 
     public AInstrretourInstrretour(
         @SuppressWarnings("hiding") TKwRetour _kwRetour_,
-        @SuppressWarnings("hiding") TParOuvr _parOuvr_,
         @SuppressWarnings("hiding") PExp _exp_,
-        @SuppressWarnings("hiding") TParFerm _parFerm_,
         @SuppressWarnings("hiding") TPointVirg _pointVirg_)
     {
         // Constructor
         setKwRetour(_kwRetour_);
 
-        setParOuvr(_parOuvr_);
-
         setExp(_exp_);
-
-        setParFerm(_parFerm_);
 
         setPointVirg(_pointVirg_);
 
@@ -43,9 +35,7 @@ public final class AInstrretourInstrretour extends PInstrretour
     {
         return new AInstrretourInstrretour(
             cloneNode(this._kwRetour_),
-            cloneNode(this._parOuvr_),
             cloneNode(this._exp_),
-            cloneNode(this._parFerm_),
             cloneNode(this._pointVirg_));
     }
 
@@ -80,31 +70,6 @@ public final class AInstrretourInstrretour extends PInstrretour
         this._kwRetour_ = node;
     }
 
-    public TParOuvr getParOuvr()
-    {
-        return this._parOuvr_;
-    }
-
-    public void setParOuvr(TParOuvr node)
-    {
-        if(this._parOuvr_ != null)
-        {
-            this._parOuvr_.parent(null);
-        }
-
-        if(node != null)
-        {
-            if(node.parent() != null)
-            {
-                node.parent().removeChild(node);
-            }
-
-            node.parent(this);
-        }
-
-        this._parOuvr_ = node;
-    }
-
     public PExp getExp()
     {
         return this._exp_;
@@ -128,31 +93,6 @@ public final class AInstrretourInstrretour extends PInstrretour
         }
 
         this._exp_ = node;
-    }
-
-    public TParFerm getParFerm()
-    {
-        return this._parFerm_;
-    }
-
-    public void setParFerm(TParFerm node)
-    {
-        if(this._parFerm_ != null)
-        {
-            this._parFerm_.parent(null);
-        }
-
-        if(node != null)
-        {
-            if(node.parent() != null)
-            {
-                node.parent().removeChild(node);
-            }
-
-            node.parent(this);
-        }
-
-        this._parFerm_ = node;
     }
 
     public TPointVirg getPointVirg()
@@ -185,9 +125,7 @@ public final class AInstrretourInstrretour extends PInstrretour
     {
         return ""
             + toString(this._kwRetour_)
-            + toString(this._parOuvr_)
             + toString(this._exp_)
-            + toString(this._parFerm_)
             + toString(this._pointVirg_);
     }
 
@@ -201,21 +139,9 @@ public final class AInstrretourInstrretour extends PInstrretour
             return;
         }
 
-        if(this._parOuvr_ == child)
-        {
-            this._parOuvr_ = null;
-            return;
-        }
-
         if(this._exp_ == child)
         {
             this._exp_ = null;
-            return;
-        }
-
-        if(this._parFerm_ == child)
-        {
-            this._parFerm_ = null;
             return;
         }
 
@@ -238,21 +164,9 @@ public final class AInstrretourInstrretour extends PInstrretour
             return;
         }
 
-        if(this._parOuvr_ == oldChild)
-        {
-            setParOuvr((TParOuvr) newChild);
-            return;
-        }
-
         if(this._exp_ == oldChild)
         {
             setExp((PExp) newChild);
-            return;
-        }
-
-        if(this._parFerm_ == oldChild)
-        {
-            setParFerm((TParFerm) newChild);
             return;
         }
 

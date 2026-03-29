@@ -981,17 +981,9 @@ public class DepthFirstAdapter extends AnalysisAdapter
         {
             node.getKwRetour().apply(this);
         }
-        if(node.getParOuvr() != null)
-        {
-            node.getParOuvr().apply(this);
-        }
         if(node.getExp() != null)
         {
             node.getExp().apply(this);
-        }
-        if(node.getParFerm() != null)
-        {
-            node.getParFerm().apply(this);
         }
         if(node.getPointVirg() != null)
         {
@@ -1592,9 +1584,9 @@ public class DepthFirstAdapter extends AnalysisAdapter
         {
             node.getNon().apply(this);
         }
-        if(node.getExp6() != null)
+        if(node.getExp5() != null)
         {
-            node.getExp6().apply(this);
+            node.getExp5().apply(this);
         }
         outANonExp5(node);
     }
