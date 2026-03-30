@@ -104,6 +104,9 @@ public class Sa2ts extends SaDepthFirstVisitor <Void> {
                 node.setTsItem(tableLocaleCourante.addParam(identif, node.getType()));
                 break;
             case LOCAL:
+                if (tableLocaleCourante.getVar(identif) != null) {
+                    throw new ErrorException(Error.TS, "double déclaration de la variable locale " + identif);
+                }
                 if (tableGlobale.getVar(identif) != null) {
                     System.err.println("ATTENTION : la variable locale ou le paramètre " + identif + " masque une variable globale");
                 }
@@ -148,6 +151,9 @@ public class Sa2ts extends SaDepthFirstVisitor <Void> {
         if (item == null) {
             throw new ErrorException(Error.TS, "variable inconnue : " + identif);
         }
+        if (item instanceof TsItemVarTab) {
+            throw new ErrorException(Error.TS, "tableau utilisé sans indice : " + identif);
+        }
         node.tsItem = (TsItemVarSimple) item;
         return null;
     }
@@ -164,6 +170,9 @@ public class Sa2ts extends SaDepthFirstVisitor <Void> {
         }
         if (item == null) {
             throw new ErrorException(Error.TS, "tableau inconnu : " + identif);
+        }
+        if (!(item instanceof TsItemVarTab)) {
+            throw new ErrorException(Error.TS, "variable simple utilisée avec indice : " + identif);
         }
         node.tsItem = item;
         node.getIndice().accept(this);
