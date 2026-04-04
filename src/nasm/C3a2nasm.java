@@ -3,20 +3,23 @@ import java.util.*;
 import ts.*;
 import c3a.*;
 
+// Traduit chaque instruction C3A en une ou plusieurs instructions NASM (pré-assembleur)
 public class C3a2nasm implements C3aVisitor <NasmOperand> {
     private C3a c3a;
     private Nasm nasm;
     private Ts tableGlobale;
-    private TsItemFct currentFct;
+    private TsItemFct currentFct; // fonction en cours de traduction
     private NasmRegister esp;
     private NasmRegister ebp;
 
     public C3a2nasm(C3a c3a, Ts tableGlobale){
 	this.c3a = c3a;
 	nasm = new Nasm(tableGlobale);
+	// On synchronise le compteur pour éviter les conflits de numéros de registres
 	nasm.setTempCounter(c3a.getTempCounter());
 	this.tableGlobale = tableGlobale;
 	this.currentFct = null;
+	// esp et ebp ne passent pas par l'allocateur, on les colorie directement
 	esp = new NasmRegister(-1);
 	esp.colorRegister(Nasm.REG_ESP);
 	ebp = new NasmRegister(-1);
@@ -25,13 +28,12 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 
     public Nasm getNasm(){return nasm;}
 
+    // Traduit l'étiquette d'une instruction C3A en NasmLabel, ou null si absente
     public NasmOperand getLabelFromC3aInst(C3aInst inst){
 	return (inst.label != null) ? inst.label.accept(this) : null;
     }
 
-    // -------------------------------------------------------
-    // Visite de la liste d'instructions C3A
-    // -------------------------------------------------------
+    // Parcourt toutes les instructions C3A et les traduit une par une
     public NasmOperand visit(C3a c3a){
 	for (C3aInst inst : c3a.listeInst)
 	    inst.accept(this);
@@ -39,50 +41,62 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
     }
 
     // -------------------------------------------------------
-    // Traduction des opérandes C3A → NASM
+    // Traduction des opérandes C3A → opérandes NASM
     // -------------------------------------------------------
 
+    // Constante entière → NasmConstant
     public NasmOperand visit(C3aConstant oper){
 	return new NasmConstant(oper.val);
     }
 
+    // Constante booléenne → 1 ou 0
     public NasmOperand visit(C3aBooleanConstant oper){
 	return new NasmConstant(oper.val ? 1 : 0);
     }
 
+    // Temporaire @n → registre virtuel (sera alloué à un vrai registre plus tard)
     public NasmOperand visit(C3aTemp oper){
 	return new NasmRegister(oper.num);
     }
 
+    // Étiquette numérique → label "Ln" (ex: 3 → "L3")
     public NasmOperand visit(C3aLabel oper){
 	return new NasmLabel("L" + oper.getNumber());
     }
 
+    // Nom de fonction → label NASM avec le nom de la fonction
     public NasmOperand visit(C3aFunction oper){
 	return new NasmLabel(oper.val.getIdentif());
     }
 
-    // Variable : globale → [nom], locale → [ebp-offset], param → [ebp+offset]
+    // Variable → adresse mémoire selon sa portée et son type
+    // - globale      : [nom]              (section .bss)
+    // - paramètre    : [ebp + offset]     (au-dessus du cadre de pile)
+    // - locale       : [ebp - offset]     (en-dessous du cadre de pile)
+    // - tableau      : [base + indice * tailleElem]
     public NasmOperand visit(C3aVar oper){
 	TsItemVar item = oper.item;
 	int elemSize = item.type.taille();
 
 	if (oper.index == null) {
 	    if (item.portee == tableGlobale) {
+		// Variable globale : accès direct par son nom
 		return new NasmAddress(new NasmLabel(item.getIdentif()), NasmSize.DWORD);
 	    } else if (item.isParam) {
-		// [ebp + 4 + nbArgs*elemSize - adresse]
+		// Paramètre : [ebp + 4 + nbArgs*taille - adresse]
+		// +4 car ebp+0=ancien ebp, ebp+4=adresse de retour, ebp+8=premier param
 		int offset = 4 + currentFct.nbArgs * elemSize - item.adresse;
 		return new NasmAddress(new NasmExpPlus(ebp, new NasmConstant(offset)), NasmSize.DWORD);
 	    } else {
-		// [ebp - (adresse + elemSize)]
+		// Variable locale : [ebp - (adresse + taille)]
 		int offset = item.adresse + elemSize;
 		return new NasmAddress(new NasmExpMinus(ebp, new NasmConstant(offset)), NasmSize.DWORD);
 	    }
 	} else {
-	    // Tableau : [base + indice * elemSize]
+	    // Tableau : on calcule l'adresse avec l'indice
 	    NasmOperand idx = oper.index.accept(this);
 	    if (item.portee == tableGlobale) {
+		// Tableau global : [nom + indice * elemSize]
 		return new NasmAddress(
 		    new NasmExpPlus(
 			new NasmLabel(item.getIdentif()),
@@ -91,7 +105,7 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 		    NasmSize.DWORD
 		);
 	    } else {
-		// Tableau local : [ebp - (adresse + taille*elemSize) + indice*elemSize]
+		// Tableau local : [ebp - baseOffset + indice * elemSize]
 		int baseOffset = item.adresse + item.taille * elemSize;
 		return new NasmAddress(
 		    new NasmExpPlus(
@@ -108,7 +122,10 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
     // Traduction des instructions C3A → séquences NASM
     // -------------------------------------------------------
 
-    // fbegin : push ebp / mov ebp esp / sub esp localSize
+    // fbegin : début de fonction, convention d'appel cdecl
+    // push ebp       ; sauvegarde l'ancien cadre
+    // mov ebp, esp   ; nouveau cadre
+    // sub esp, N     ; réserve l'espace pour les variables locales
     public NasmOperand visit(C3aInstFBegin inst){
 	currentFct = inst.val;
 	NasmLabel fctLabel = new NasmLabel(inst.val.getIdentif());
@@ -120,7 +137,10 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // fend : mov esp ebp / pop ebp / ret
+    // fend : fin de fonction
+    // mov esp, ebp   ; libère les variables locales
+    // pop ebp        ; restaure l'ancien cadre
+    // ret            ; retour à l'appelant
     public NasmOperand visit(C3aInstFEnd inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	nasm.ajouteInst(new NasmMov(label, esp, ebp, "restore esp"));
@@ -130,7 +150,10 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // stop : mov eax 1 / mov ebx retVal / int 0x80
+    // stop : fin du programme via le syscall exit (Linux int 0x80)
+    // mov eax, 1    ; numéro du syscall exit
+    // mov ebx, val  ; code de retour
+    // int 0x80
     public NasmOperand visit(C3aInstStop inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmRegister eax = nasm.newEaxRegister();
@@ -144,7 +167,9 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // call fct / mov result eax
+    // call : appel de fonction, la valeur de retour est dans eax (convention cdecl)
+    // call fct
+    // mov result, eax
     public NasmOperand visit(C3aInstCall inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand fctLabel = inst.op1.accept(this);
@@ -157,7 +182,8 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // param : push op
+    // param : passage d'argument avant un call (convention cdecl : push sur la pile)
+    // push op
     public NasmOperand visit(C3aInstParam inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand op = inst.op1.accept(this);
@@ -165,7 +191,8 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // ret : mov eax val
+    // ret : retour d'une fonction avec valeur, convention cdecl : résultat dans eax
+    // mov eax, val
     public NasmOperand visit(C3aInstReturn inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand val = inst.op1.accept(this);
@@ -174,16 +201,19 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // affect : mov result op1
+    // affectation : result = op1
+    // mov result, op1
     public NasmOperand visit(C3aInstAffect inst){
-	NasmOperand label = getLabelFromC3aInst(inst);
-	NasmOperand op1   = inst.op1.accept(this);
+	NasmOperand label  = getLabelFromC3aInst(inst);
+	NasmOperand op1    = inst.op1.accept(this);
 	NasmOperand result = inst.result.accept(this);
 	nasm.ajouteInst(new NasmMov(label, result, op1, ""));
 	return null;
     }
 
-    // add : mov result op1 / add result op2
+    // addition : result = op1 + op2
+    // mov result, op1
+    // add result, op2
     public NasmOperand visit(C3aInstAdd inst){
 	NasmOperand label  = getLabelFromC3aInst(inst);
 	NasmOperand op1    = inst.op1.accept(this);
@@ -194,7 +224,9 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // sub : mov result op1 / sub result op2
+    // soustraction : result = op1 - op2
+    // mov result, op1
+    // sub result, op2
     public NasmOperand visit(C3aInstSub inst){
 	NasmOperand label  = getLabelFromC3aInst(inst);
 	NasmOperand op1    = inst.op1.accept(this);
@@ -205,7 +237,9 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // mult : mov result op1 / imul result op2
+    // multiplication : result = op1 * op2
+    // mov result, op1
+    // imul result, op2
     public NasmOperand visit(C3aInstMult inst){
 	NasmOperand label  = getLabelFromC3aInst(inst);
 	NasmOperand op1    = inst.op1.accept(this);
@@ -216,7 +250,12 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // div : mov eax op1 / xor edx edx / idiv op2 / mov result eax
+    // division entière : result = op1 / op2
+    // idiv nécessite que le dividende soit dans edx:eax, on met edx à 0
+    // mov eax, op1
+    // xor edx, edx   ; edx = 0
+    // idiv op2        ; quotient → eax, reste → edx
+    // mov result, eax
     public NasmOperand visit(C3aInstDiv inst){
 	NasmOperand label  = getLabelFromC3aInst(inst);
 	NasmOperand op1    = inst.op1.accept(this);
@@ -231,7 +270,9 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // if op1 == op2 goto dest : cmp op1 op2 / je dest
+    // saut si égalité : if op1 == op2 goto dest
+    // cmp op1, op2
+    // je dest
     public NasmOperand visit(C3aInstJumpIfEqual inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand op1   = inst.op1.accept(this);
@@ -242,7 +283,9 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // if op1 != op2 goto dest : cmp op1 op2 / jne dest
+    // saut si inégalité : if op1 != op2 goto dest
+    // cmp op1, op2
+    // jne dest
     public NasmOperand visit(C3aInstJumpIfNotEqual inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand op1   = inst.op1.accept(this);
@@ -253,7 +296,9 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // if op1 < op2 goto dest : cmp op1 op2 / jl dest
+    // saut si inférieur : if op1 < op2 goto dest
+    // cmp op1, op2
+    // jl dest
     public NasmOperand visit(C3aInstJumpIfLess inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand op1   = inst.op1.accept(this);
@@ -264,7 +309,8 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // goto dest : jmp dest
+    // saut direct : goto dest
+    // jmp dest
     public NasmOperand visit(C3aInstJump inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand dest  = inst.result.accept(this);
@@ -272,7 +318,9 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // write op : mov eax op / call iprintLF
+    // écriture : affiche un entier suivi d'un saut de ligne via io.asm
+    // mov eax, op
+    // call iprintLF
     public NasmOperand visit(C3aInstWrite inst){
 	NasmOperand label = getLabelFromC3aInst(inst);
 	NasmOperand op    = inst.op1.accept(this);
@@ -282,7 +330,12 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
-    // read : mov eax sinput / call readline / mov eax sinput / call atoi / mov result eax
+    // lecture : lit une ligne depuis stdin et la convertit en entier via io.asm
+    // mov eax, sinput   ; adresse du buffer
+    // call readline     ; lit la chaîne
+    // mov eax, sinput   ; rechargement nécessaire pour atoi
+    // call atoi         ; convertit la chaîne en entier → eax
+    // mov result, eax
     public NasmOperand visit(C3aInstRead inst){
 	NasmOperand label  = getLabelFromC3aInst(inst);
 	NasmOperand result = inst.result.accept(this);
@@ -295,5 +348,6 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
 	return null;
     }
 
+    // Cas non traité
     public NasmOperand visit(C3aInst inst){return null;}
 }
