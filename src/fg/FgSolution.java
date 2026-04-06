@@ -21,6 +21,37 @@ public class FgSolution{
 	this.def = new HashMap< NasmInst, IntSet>();
 	this.in =  new HashMap< NasmInst, IntSet>();
 	this.out = new HashMap< NasmInst, IntSet>();
+	computeUseDef();
+    }
+
+    // pour chaque registre général dans l'opérande, on l'ajoute à l'ensemble
+    private void addRegs(NasmOperand op, IntSet set) {
+	if (op instanceof NasmRegister) {
+	    NasmRegister r = (NasmRegister) op;
+	    // on ne prend que les registres généraux (pas esp/ebp)
+	    if (r.isGeneralRegister()) set.add(r.val);
+	} else if (op instanceof NasmAddress) {
+	    // si c'est une adresse mémoire, on regarde les registres dedans (ex: [ebp-4])
+	    for (NasmRegister r : ((NasmAddress) op).val.getRegisters())
+		if (r.isGeneralRegister()) set.add(r.val);
+	}
+    }
+
+    // calcule use et def pour chaque instruction selon les flags destUse/destDef/srcUse/srcDef
+    private void computeUseDef() {
+	int size = nasm.getTempCounter();
+	for (NasmInst inst : nasm.sectionText) {
+	    IntSet u = new IntSet(size);
+	    IntSet d = new IntSet(size);
+	    // destination : lue ou écrite selon les flags
+	    if (inst.destUse && inst.destination != null) addRegs(inst.destination, u);
+	    if (inst.destDef && inst.destination != null) addRegs(inst.destination, d);
+	    // source : en général lue
+	    if (inst.srcUse  && inst.source      != null) addRegs(inst.source,      u);
+	    if (inst.srcDef  && inst.source      != null) addRegs(inst.source,      d);
+	    use.put(inst, u);
+	    def.put(inst, d);
+	}
     }
     
     public void affiche(String baseFileName){
