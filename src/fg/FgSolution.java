@@ -22,6 +22,7 @@ public class FgSolution{
 	this.in =  new HashMap< NasmInst, IntSet>();
 	this.out = new HashMap< NasmInst, IntSet>();
 	computeUseDef();
+	computeInOut();
     }
 
     // pour chaque registre général dans l'opérande, on l'ajoute à l'ensemble
@@ -54,6 +55,34 @@ public class FgSolution{
 	}
     }
     
+    // calcul itératif de in et out jusqu'à ce que rien ne change (point fixe)
+    private void computeInOut() {
+	int size = nasm.getTempCounter();
+	// on part de tout vide
+	for (NasmInst inst : nasm.sectionText) {
+	    in.put(inst,  new IntSet(size));
+	    out.put(inst, new IntSet(size));
+	}
+	boolean changed = true;
+	while (changed) {
+	    iterNum++;
+	    changed = false;
+	    for (NasmInst inst : nasm.sectionText) {
+		Node n = fg.inst2Node.get(inst);
+		// out[n] = union des in de tous les successeurs dans le graphe de flot
+		IntSet newOut = new IntSet(size);
+		for (NodeList q = n.succ(); q != null; q = q.tail)
+		    newOut.union(in.get(fg.node2Inst.get(q.head)));
+		// in[n] = use[n] ∪ (out[n] - def[n])
+		IntSet newIn = newOut.copy().minus(def.get(inst)).union(use.get(inst));
+		if (!newIn.equal(in.get(inst)) || !newOut.equal(out.get(inst)))
+		    changed = true;
+		in.put(inst,  newIn);
+		out.put(inst, newOut);
+	    }
+	}
+    }
+
     public void affiche(String baseFileName){
 	String fileName;
 	PrintStream out = System.out;
