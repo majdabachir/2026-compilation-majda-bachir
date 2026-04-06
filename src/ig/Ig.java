@@ -71,6 +71,28 @@ public class Ig {
 	}
     }
 
+    // colorie le graphe et affecte les vrais registres aux registres fictifs
+    public void allocateRegisters(){
+	int[] phi = getPrecoloredTemporaries();
+	// on a 4 registres généraux : eax, ebx, ecx, edx
+	ColorGraph cg = new ColorGraph(graph, 4, phi);
+	cg.color();
+	// on parcourt les instructions et on affecte la couleur trouvée
+	for(NasmInst inst : nasm.sectionText){
+	    applyColor(inst.destination, cg.color);
+	    applyColor(inst.source, cg.color);
+	}
+    }
+
+    private void applyColor(NasmOperand op, int[] color){
+	if(op instanceof NasmRegister){
+	    NasmRegister r = (NasmRegister) op;
+	    // on ne recolorie que les registres virtuels (pas encore affectés)
+	    if(r.isGeneralRegister() && r.color == Nasm.REG_UNK)
+		r.colorRegister(color[r.val]);
+	}
+    }
+
     public void affiche(String baseFileName){
 	String fileName;
 	PrintStream out = System.out;
