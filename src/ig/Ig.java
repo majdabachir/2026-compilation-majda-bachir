@@ -51,6 +51,26 @@ public class Ig {
 	}
     }
 
+    // retourne un tableau où phi[i] = couleur du registre i s'il est pré-coloré, sinon -1
+    public int[] getPrecoloredTemporaries(){
+	int[] phi = new int[regNb];
+	Arrays.fill(phi, -1); // -1 = pas de couleur (NOCOLOR)
+	for(NasmInst inst : nasm.sectionText){
+	    fillColor(inst.destination, phi);
+	    fillColor(inst.source, phi);
+	}
+	return phi;
+    }
+
+    private void fillColor(NasmOperand op, int[] phi){
+	if(op instanceof NasmRegister){
+	    NasmRegister r = (NasmRegister) op;
+	    // pré-coloré = déjà affecté à eax/ebx/ecx/edx
+	    if(r.isGeneralRegister() && r.color != Nasm.REG_UNK)
+		phi[r.val] = r.color;
+	}
+    }
+
     public void affiche(String baseFileName){
 	String fileName;
 	PrintStream out = System.out;
