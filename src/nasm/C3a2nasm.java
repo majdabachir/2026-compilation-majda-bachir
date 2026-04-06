@@ -251,21 +251,24 @@ public class C3a2nasm implements C3aVisitor <NasmOperand> {
     }
 
     // division entière : result = op1 / op2
-    // idiv nécessite que le dividende soit dans edx:eax, on met edx à 0
+    // idiv ne peut pas prendre une constante directe, le diviseur passe par un registre
     // mov eax, op1
-    // xor edx, edx   ; edx = 0
-    // idiv op2        ; quotient → eax, reste → edx
+    // xor edx, edx      ; edx = 0
+    // mov tmpDiv, op2   ; diviseur dans un registre
+    // idiv tmpDiv        ; quotient → eax, reste → edx
     // mov result, eax
     public NasmOperand visit(C3aInstDiv inst){
-	NasmOperand label  = getLabelFromC3aInst(inst);
-	NasmOperand op1    = inst.op1.accept(this);
-	NasmOperand op2    = inst.op2.accept(this);
-	NasmOperand result = inst.result.accept(this);
-	NasmRegister eax   = nasm.newEaxRegister();
-	NasmRegister edx   = nasm.newEdxRegister();
+	NasmOperand label    = getLabelFromC3aInst(inst);
+	NasmOperand op1      = inst.op1.accept(this);
+	NasmOperand op2      = inst.op2.accept(this);
+	NasmOperand result   = inst.result.accept(this);
+	NasmRegister eax     = nasm.newEaxRegister();
+	NasmRegister edx     = nasm.newEdxRegister();
+	NasmRegister tmpDiv  = nasm.newRegister(); // registre intermédiaire pour le diviseur
 	nasm.ajouteInst(new NasmMov(label, eax, op1, ""));
 	nasm.ajouteInst(new NasmXor(null, edx, edx, "clear edx"));
-	nasm.ajouteInst(new NasmDiv(null, op2, ""));
+	nasm.ajouteInst(new NasmMov(null, tmpDiv, op2, "divisor in register"));
+	nasm.ajouteInst(new NasmDiv(null, tmpDiv, ""));
 	nasm.ajouteInst(new NasmMov(null, result, eax, "quotient"));
 	return null;
     }
