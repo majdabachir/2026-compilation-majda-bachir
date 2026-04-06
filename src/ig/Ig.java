@@ -25,6 +25,30 @@ public class Ig {
     }
     
     public void build(){
+	construction();
+    }
+
+    // crée un sommet par registre fictif, puis ajoute les arêtes d'interférence
+    public void construction(){
+	for(int i = 0; i < regNb; i++)
+	    int2Node[i] = graph.newNode();
+
+	// deux registres vivants au même point s'interfèrent
+	for(NasmInst inst : nasm.sectionText){
+	    addInterferences(fgs.in.get(inst));
+	    addInterferences(fgs.out.get(inst));
+	}
+    }
+
+    // arête non orientée entre chaque paire de registres vivants ensemble
+    private void addInterferences(IntSet set){
+	for(int i = 0; i < set.getSize(); i++){
+	    if(!set.isMember(i)) continue;
+	    for(int j = i + 1; j < set.getSize(); j++){
+		if(!set.isMember(j)) continue;
+		graph.addNOEdge(int2Node[i], int2Node[j]);
+	    }
+	}
     }
 
     public void affiche(String baseFileName){
